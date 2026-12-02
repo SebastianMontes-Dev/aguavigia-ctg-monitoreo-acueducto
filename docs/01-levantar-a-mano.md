@@ -27,7 +27,7 @@ va lo que debe salir.
 ### A0. Partir de cero
 
 ```powershell
-cd C:\Users\sabas\Documentos\Agua-Vigia-CTG
+cd C:\Users\sabas\Documentos\aguavigia-ctg-monitoreo-acueducto
 ```
 ```powershell
 docker compose --profile demo --profile carga down -v
