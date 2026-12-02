@@ -9,9 +9,11 @@
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![Redis 7](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.3-0F766E)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.4-0F766E)
 
-> Proyecto académico e independiente: no está afiliado a Aguas de Cartagena S.A. E.S.P. ni a ninguna entidad distrital. Corre en local.
+> Proyecto académico e independiente: no está afiliado a Aguas de Cartagena S.A. E.S.P. ni a ninguna entidad distrital.
+>
+> **Demo en línea:** [aguavigia-ctg.onrender.com](https://aguavigia-ctg.onrender.com/) (Render). También se levanta en local con Docker Compose.
 
 ## Integrantes
 
@@ -36,7 +38,7 @@ Cuando se corta el agua en un barrio, la información suele ser incompleta: el a
 - **Moderación y bitácora.** Un veedor modera los reportes; las acciones quedan en una bitácora que solo admite agregar y encadena el hash de cada fila.
 - **Límites de uso.** Control de peticiones para evitar el spam en los reportes.
 - **Copia analítica en PostgreSQL.** El Índice de Cumplimiento y los reportes (contados por barrio y día, sin datos personales) se replican para análisis con ranking y tendencia (`/api/analitica/**`). Un vigilante compara ambas bases; si la copia no está disponible, el sistema sigue funcionando.
-- **Tablero en Power BI.** Visualización del Índice de Cumplimiento con mapa de barrios coloreado (ver [`powerbi/`](powerbi/GUIA-TABLERO.md)).
+- **Tablero en Power BI.** Visualización del Índice de Cumplimiento con mapa de barrios coloreado (en [`Proyecto de aula/`](Proyecto%20de%20aula/)).
 - **Simulación con volumen.** Una segunda instancia aislada genera al azar decenas de miles de reportes, cortes y registros de bitácora, todo marcado como sintético, para demostrar el sistema sin tocar el mapa real.
 
 ## Arquitectura
@@ -64,8 +66,8 @@ domain/  ←  application/  ←  infrastructure/  (Mongo, Redis, correo, JWT, HT
 | Datos | MongoDB 7, PostgreSQL 17 (Flyway), Redis 7 |
 | Frontend | React 19, Vite, TypeScript, Vitest, Playwright |
 | Calidad | JUnit 5, ArchUnit, pruebas de integración con Testcontainers |
-| Infraestructura | Docker Compose, Mailhog (SMTP de pruebas) |
-| CI | GitHub Actions: backend, frontend, contenedores y dependencias, simulación, escaneo de secretos (gitleaks) |
+| Infraestructura | Docker Compose, nginx (frontend), Mailhog (SMTP de pruebas) |
+| CI | GitHub Actions: backend, frontend, contenedores y dependencias, simulación, escaneo de secretos (gitleaks) y autoría |
 | Analítica | Power BI |
 
 ## Cómo levantarlo
@@ -76,15 +78,16 @@ Solo hace falta **Docker Desktop**. No se necesita Java, Node ni un `.env`.
 docker compose up -d --build
 ```
 
-Levanta MongoDB, Redis, PostgreSQL, Mailhog y el backend; un servicio de siembra carga los 211 barrios y el backend crea 300 cuentas sintéticas de vecino (lo único inventado en la instancia real). La API queda en `http://localhost:8081`.
+Levanta MongoDB, Redis, PostgreSQL, Mailhog, el backend y el frontend; un servicio de siembra carga los 211 barrios y el backend crea 300 cuentas sintéticas de vecino (lo único inventado en la instancia real).
 
-Para comprobar que está lista:
+| Servicio | Dirección |
+|---|---|
+| Interfaz web | http://localhost:5173 |
+| API | http://localhost:8081 |
+| Estado de la API | http://localhost:8081/actuator/health/readiness |
+| Correos de prueba (Mailhog) | http://localhost:8025 |
 
-```bash
-curl http://localhost:8081/actuator/health/readiness
-```
-
-Para correr la interfaz web en modo desarrollo (requiere Node):
+Para trabajar la interfaz web en modo desarrollo (requiere Node; detén antes el contenedor `frontend`, que usa el mismo puerto):
 
 ```bash
 cd frontend
@@ -92,16 +95,17 @@ npm install
 npm run dev
 ```
 
-Para compilar y correr las pruebas del backend:
+La **simulación** ensaya el sistema con un día de cortes acelerado y datos aleatorios en volumen, en una segunda instancia aislada de la real. Está explicada en [`scripts/simulacion/README.md`](scripts/simulacion/README.md). El recorrido paso a paso de la demostración está en [`docs/frontend/guion-demo.md`](docs/frontend/guion-demo.md).
+
+## Pruebas
 
 ```bash
 cd backend
-./mvnw verify
+./mvnw test     # unitarias y de arquitectura (ArchUnit), sin Docker
+./mvnw verify   # además las de integración con Testcontainers (exigen Docker) y la cobertura
 ```
 
-Las pruebas unitarias y las de arquitectura corren sin Docker (`./mvnw test`); las de integración exigen Docker.
-
-La **simulación** ensaya el sistema con un día de cortes acelerado y datos aleatorios en volumen, en una segunda instancia aislada de la real. Está explicada en [`scripts/simulacion/README.md`](scripts/simulacion/README.md). El recorrido paso a paso de la demostración está en [`docs/frontend/guion-demo.md`](docs/frontend/guion-demo.md).
+El backend tiene más de dos mil casos de prueba. El frontend se prueba con Vitest (`npm test`) y Playwright (`npm run test:e2e`). Todo corre también en el CI de GitHub Actions en cada Pull Request.
 
 ## Ética de datos
 
@@ -123,13 +127,14 @@ Todo está en [`docs/`](docs/README.md), con una guía por tema:
 - [Ética de datos](docs/06-etica-de-datos.md)
 - [Decisiones clave (ADR)](docs/07-decisiones-clave.md)
 - [Copia analítica en PostgreSQL](docs/09-postgresql-fase-1.md)
+- [Auditoría final del backend](docs/11-auditoria-final.md)
 - [Plan del frontend por fases](docs/frontend/README.md)
 - [Guías de la API para el frontend](docs/api/README.md)
-- [Tablero de Power BI](powerbi/GUIA-TABLERO.md)
+- [Diagramas, guiones de la exposición y preguntas de la sustentación](docs/diagramas/)
 
 ## Estado del proyecto
 
-**Versión 1.0.3.** El backend y el frontend (fases FE0 a FE7) están construidos y documentados, y la copia analítica en PostgreSQL tiene sus tres fases. La 1.0.1 corrigió los formularios de los enlaces del correo y endureció la política de clave; la 1.0.2 solo actualizó la documentación de entrada (README), y la 1.0.3 cierra el proyecto con la auditoría final, los entregables del proyecto de aula y un arreglo de la ubicación del vecino. Los sensores IoT están construidos pero inactivos a propósito. El historial de cambios está en [`CHANGELOG.md`](CHANGELOG.md).
+**Versión 1.0.4.** El backend y el frontend (fases FE0 a FE7) están construidos y documentados, y la copia analítica en PostgreSQL tiene sus tres fases. La plataforma está desplegada en Render. Los sensores IoT están construidos pero inactivos a propósito. El detalle de cada versión está en [`CHANGELOG.md`](CHANGELOG.md).
 
 El trabajo sigue **Gitflow**: `main` y `develop` están protegidas y todo cambio entra por Pull Request con revisión y CI en verde.
 
