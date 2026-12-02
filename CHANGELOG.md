@@ -2,6 +2,14 @@
 
 Todos los cambios notables de AguaVigía CTG. Las fechas son de Cartagena. El detalle de cada decisión está en [`docs/07-decisiones-clave.md`](docs/07-decisiones-clave.md).
 
+## [Sin publicar]
+
+### Añadido
+- **Guía de la sustentación del backend** (`docs/diagramas/preguntas-sustentacion-backend.md`): qué decir y qué pueden preguntar sobre arquitectura, datos, seguridad, ingesta, simulación y calidad.
+
+### Cambiado
+- README: enlace al tablero de Power BI corregido (vive en `Proyecto de aula/`), sección de pruebas y documentación de la exposición.
+
 ## [1.0.4] — 2026-11-19
 
 Entrega solo de documentación (`hotfix/1.0.4` desde `main`). No cambia el comportamiento del sistema.
