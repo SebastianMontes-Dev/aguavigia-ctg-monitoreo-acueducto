@@ -62,7 +62,7 @@
       autenticacion trust, pero subir una version de parche cuesta una linea y deja el escaneo del CI en verde sin excepciones.
     -->
     <postgresql.version>42.7.12</postgresql.version>
-    <mapstruct.version>1.6.3</mapstruct.version>
+    <mapstruct.version>1.7.0</mapstruct.version>
     <testcontainers.version>1.21.4</testcontainers.version>
     <jjwt.version>0.13.0</jjwt.version>
     <!--
